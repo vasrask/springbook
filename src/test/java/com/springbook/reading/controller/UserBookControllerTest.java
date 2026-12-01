@@ -61,6 +61,7 @@ class UserBookControllerTest {
                 10L,
                 "Pride and Prejudice",
                 "Jane Austen",
+                "https://en.wikipedia.org/wiki/Pride_and_Prejudice#/media/File:PrideAndPrejudiceTitlePage.jpg",
                 ReadingStatus.CURRENTLY_READING,
                 5,
                 null,

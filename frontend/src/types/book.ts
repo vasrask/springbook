@@ -10,6 +10,7 @@ export interface UserBook {
   bookId: number
   bookTitle: string
   bookAuthor: string
+  coverUrl: string | null
   status: ReadingStatus
   rating: number | null
   startedAt: string | null
@@ -47,4 +48,13 @@ export interface BookResponse {
   coverUrl: string | null
   genre: string | null
   publicationYear: number | null
+}
+
+export interface UserBookUpdateRequest {
+  status: ReadingStatus
+  rating: number | null
+  startedAt: string | null
+  finishedAt: string | null
+  personalSummary: string | null
+  personalReview: string | null
 }

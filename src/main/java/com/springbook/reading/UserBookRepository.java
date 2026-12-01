@@ -18,4 +18,6 @@ public interface UserBookRepository extends JpaRepository<UserBook, Long> {
             Long userId,
             ReadingStatus status
     );
+
+    Optional<UserBook> findByIdAndUserId(Long id, Long userId);
 }

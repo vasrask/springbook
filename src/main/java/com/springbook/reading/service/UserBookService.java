@@ -10,6 +10,7 @@ import com.springbook.reading.dto.UserBookRequest;
 import com.springbook.reading.dto.UserBookResponse;
 import com.springbook.user.User;
 import com.springbook.user.UserRepository;
+import com.springbook.reading.dto.UserBookUpdateRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.springbook.exception.ResourceNotFoundException;
@@ -55,7 +56,7 @@ public class UserBookService {
                 userId, request.bookId())) {
 
             throw new DuplicateResourceException(
-                    "This book is already in the user's library"
+                    "This book is already in your library"
             );
         }
 
@@ -94,6 +95,29 @@ public class UserBookService {
                 .toList();
     }
 
+
+    @Transactional
+    public UserBookResponse updateUserBook(
+            Long userId,
+            Long userBookId,
+            UserBookUpdateRequest request
+    ) {
+        UserBook userBook = userBookRepository
+                .findByIdAndUserId(userBookId, userId)
+                .orElseThrow(() -> new ResourceNotFoundException("Library entry not found"));
+
+        userBook.setStatus(request.status());
+        userBook.setRating(request.rating());
+        userBook.setStartedAt(request.startedAt());
+        userBook.setFinishedAt(request.finishedAt());
+        userBook.setPersonalSummary(request.personalSummary());
+        userBook.setPersonalReview(request.personalReview());
+
+        UserBook saved = userBookRepository.save(userBook);
+
+        return toResponse(saved);
+    }
+
     private UserBookResponse toResponse(UserBook userBook) {
 
         Book book = userBook.getBook();
@@ -103,6 +127,7 @@ public class UserBookService {
                 book.getId(),
                 book.getTitle(),
                 book.getAuthor(),
+                book.getCoverUrl(),
                 userBook.getStatus(),
                 userBook.getRating(),
                 userBook.getStartedAt(),

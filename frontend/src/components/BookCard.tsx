@@ -1,8 +1,12 @@
-import { BookOpen } from 'lucide-react'
+import { useState } from 'react'
+import { BookOpen, Pencil } from 'lucide-react'
+
 import type { UserBook } from '../types/book'
+import EditBookForm from './EditBookForm'
 
 interface BookCardProps {
   userBook: UserBook
+  onUpdated: () => void
 }
 
 const statusLabels: Record<UserBook['status'], string> = {
@@ -13,35 +17,77 @@ const statusLabels: Record<UserBook['status'], string> = {
   DROPPED: 'Dropped',
 }
 
-export default function BookCard({ userBook }: BookCardProps) {
+export default function BookCard({
+  userBook,
+  onUpdated,
+}: BookCardProps) {
+  const [imageFailed, setImageFailed] = useState(false)
+  const [isEditing, setIsEditing] = useState(false)
+
   return (
-    <article className="overflow-hidden rounded-xl border border-stone-200 bg-white shadow-sm">
-      <div className="flex h-44 items-center justify-center bg-emerald-50">
-        <BookOpen size={48} className="text-emerald-800" />
-      </div>
-
-      <div className="p-4">
-        <h3 className="line-clamp-2 font-semibold text-stone-900">
-          {userBook.bookTitle}
-        </h3>
-
-        <p className="mt-1 text-sm text-stone-500">
-          {userBook.bookAuthor}
-        </p>
-
-        <div className="mt-4">
-          <span className="inline-block rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-800">
-            {statusLabels[userBook.status]}
-          </span>
+    <>
+      <article className="overflow-hidden rounded-xl border border-stone-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-md">
+        <div className="flex h-56 items-center justify-center bg-emerald-50">
+          {userBook.coverUrl && !imageFailed ? (
+            <img
+              src={userBook.coverUrl}
+              alt={`Cover of ${userBook.bookTitle}`}
+              onError={() => setImageFailed(true)}
+              className="h-full w-full object-contain"
+            />
+          ) : (
+            <div className="flex h-full w-full flex-col items-center justify-center gap-3">
+              <BookOpen size={48} className="text-emerald-800" />
+              <span className="max-w-[80%] text-center text-sm font-medium text-emerald-900">
+                {userBook.bookTitle}
+              </span>
+            </div>
+          )}
         </div>
 
-        {userBook.rating !== null && (
-          <p className="mt-3 text-sm text-amber-600">
-            {'★'.repeat(userBook.rating)}
-            {'☆'.repeat(5 - userBook.rating)}
+        <div className="p-4">
+          <h3 className="line-clamp-2 font-semibold text-stone-900">
+            {userBook.bookTitle}
+          </h3>
+
+          <p className="mt-1 text-sm text-stone-500">
+            {userBook.bookAuthor}
           </p>
-        )}
-      </div>
-    </article>
+
+          <div className="mt-4">
+            <span className="inline-block rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-800">
+              {statusLabels[userBook.status]}
+            </span>
+          </div>
+
+          {userBook.rating !== null && (
+            <p
+              className="mt-3 text-sm text-amber-600"
+              aria-label={`Rating: ${userBook.rating} out of 5`}
+            >
+              {'★'.repeat(userBook.rating)}
+              {'☆'.repeat(5 - userBook.rating)}
+            </p>
+          )}
+
+          <button
+            type="button"
+            onClick={() => setIsEditing(true)}
+            className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg border border-emerald-800 px-4 py-2 text-sm font-medium text-emerald-800 transition hover:bg-emerald-50"
+          >
+            <Pencil size={16} />
+            Edit
+          </button>
+        </div>
+      </article>
+
+      {isEditing && (
+        <EditBookForm
+          userBook={userBook}
+          onClose={() => setIsEditing(false)}
+          onUpdated={onUpdated}
+        />
+      )}
+    </>
   )
 }

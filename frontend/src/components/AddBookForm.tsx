@@ -2,9 +2,9 @@ import { useState, type FormEvent } from 'react'
 import axios from 'axios'
 import { X } from 'lucide-react'
 
-import { createBook } from '../services/bookService'
+import { createBook, searchBooks } from '../services/bookService'
 import { addToLibrary } from '../services/libraryService'
-import type { ReadingStatus } from '../types/book'
+import type { BookResponse, ReadingStatus } from '../types/book'
 
 interface AddBookFormProps {
   onClose: () => void
@@ -26,6 +26,68 @@ export default function AddBookForm({
 
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+
+  const [searchQuery, setSearchQuery] = useState('')
+  const [searchResults, setSearchResults] = useState<BookResponse[]>([])
+  const [searchLoading, setSearchLoading] = useState(false)
+  const [searchError, setSearchError] = useState('')
+
+  const handleSearch = async () => {
+    const query = searchQuery.trim()
+
+    if (!query) {
+      setSearchError('Please enter a book title to search.')
+      setSearchResults([])
+      return
+    }
+
+    setSearchLoading(true)
+    setSearchError('')
+    setSearchResults([])
+
+    try {
+      const results = await searchBooks(query)
+      setSearchResults(results)
+
+      if (results.length === 0) {
+        setSearchError('No matching books found. You can add a new book below.')
+      }
+    } catch {
+      setSearchError('Unable to search the book catalog. Please try again.')
+    } finally {
+      setSearchLoading(false)
+    }
+  }
+
+  const handleSelectExistingBook = async (book: BookResponse) => {
+    setError('')
+    setLoading(true)
+
+    try {
+      await addToLibrary({
+        bookId: book.id,
+        status,
+      })
+
+    onAdded()
+    } catch (err) {
+      if (axios.isAxiosError(err)) {
+        const message = err.response?.data?.message
+
+        setError(
+          typeof message === 'string'
+            ? message
+            : err.response?.status === 409
+              ? 'This book is already in your library.'
+              : 'Unable to add this book. Please try again.',
+        )
+      } else {
+        setError('Something went wrong. Please try again.')
+      }
+    } finally {
+      setLoading(false)
+    }
+  }
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -102,6 +164,94 @@ export default function AddBookForm({
             <X size={20} />
           </button>
         </div>
+
+        <div className="mb-6 rounded-xl border border-emerald-100 bg-emerald-50/50 p-4">
+          <h3 className="font-semibold text-stone-900">
+            Search existing books
+          </h3>
+
+          <p className="mt-1 text-sm text-stone-500">
+            Search the catalog before creating a new book.
+          </p>
+
+          <div className="mt-3 flex gap-2">
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') {
+                  event.preventDefault()
+                  void handleSearch()
+                }
+              }}
+              placeholder="Search by book title or author..."
+              className="min-w-0 flex-1 rounded-lg border border-stone-300 bg-white px-3 py-2 outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100"
+            />
+
+            <button
+              type="button"
+              onClick={() => void handleSearch()}
+              disabled={searchLoading}
+              className="rounded-lg bg-emerald-800 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-900 disabled:opacity-50"
+            >
+              {searchLoading ? 'Searching...' : 'Search'}
+            </button>
+          </div>
+
+          {searchError && (
+            <p className="mt-3 text-sm text-stone-600" role="status">
+              {searchError}
+            </p>
+          )}
+
+          {searchResults.length > 0 && (
+            <div className="mt-4 space-y-3">
+              {searchResults.map((book) => (
+                <div
+                  key={book.id}
+                  className="flex items-center gap-3 rounded-lg border border-stone-200 bg-white p-3"
+                >
+                  {book.coverUrl ? (
+                    <img
+                      src={book.coverUrl}
+                      alt={`Cover of ${book.title}`}
+                      className="h-20 w-14 rounded object-contain"
+                    />
+                  ) : (
+                    <div className="flex h-20 w-14 items-center justify-center rounded bg-emerald-50">
+                      <span className="text-xs text-emerald-800">No cover</span>
+                    </div>
+                  )}
+
+                  <div className="min-w-0 flex-1">
+                    <p className="font-medium text-stone-900">
+                      {book.title}
+                    </p>
+                    <p className="text-sm text-stone-500">
+                      {book.author}
+                    </p>
+                    {book.publicationYear && (
+                      <p className="text-xs text-stone-400">
+                        {book.publicationYear}
+                      </p>
+                    )}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => void handleSelectExistingBook(book)}
+                    disabled={loading}
+                    className="shrink-0 rounded-lg bg-emerald-800 px-3 py-2 text-sm font-medium text-white hover:bg-emerald-900 disabled:opacity-50"
+                  >
+                    Add
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>

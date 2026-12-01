@@ -66,9 +66,9 @@ public class BookService {
                 .toList();
     }
 
-    public List<BookResponse> searchBooksByTitle(String title) {
-
-        return bookRepository.findByTitleContainingIgnoreCase(title)
+    public List<BookResponse> searchBooks(String query) {
+        return bookRepository
+                .findByTitleContainingIgnoreCaseOrAuthorContainingIgnoreCase(query, query)
                 .stream()
                 .map(this::toResponse)
                 .toList();

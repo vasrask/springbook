@@ -1,12 +1,28 @@
-import { useCallback, useEffect, useState } from 'react'
-import { BookOpen, LogOut, Plus, RefreshCw } from 'lucide-react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import {
+  BookOpen,
+  LogOut,
+  Plus,
+  RefreshCw,
+  Search,
+  X,
+} from 'lucide-react'
 import axios from 'axios'
 
 import { useAuth } from '../context/AuthContext'
 import { getLibrary } from '../services/libraryService'
 import BookCard from '../components/BookCard'
 import AddBookForm from '../components/AddBookForm'
-import type { UserBook } from '../types/book'
+import type { ReadingStatus, UserBook } from '../types/book'
+
+const filters: { label: string; value: ReadingStatus | 'ALL' }[] = [
+  { label: 'All books', value: 'ALL' },
+  { label: 'Want to read', value: 'WANT_TO_READ' },
+  { label: 'Currently reading', value: 'CURRENTLY_READING' },
+  { label: 'Read', value: 'READ' },
+  { label: 'On hold', value: 'ON_HOLD' },
+  { label: 'Dropped', value: 'DROPPED' },
+]
 
 export default function LibraryPage() {
   const { user, logout } = useAuth()
@@ -15,6 +31,9 @@ export default function LibraryPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [showAddBook, setShowAddBook] = useState(false)
+  const [search, setSearch] = useState('')
+  const [statusFilter, setStatusFilter] =
+    useState<ReadingStatus | 'ALL'>('ALL')
 
   const loadLibrary = useCallback(async () => {
     setLoading(true)
@@ -38,6 +57,22 @@ export default function LibraryPage() {
   useEffect(() => {
     void loadLibrary()
   }, [loadLibrary])
+
+  const filteredBooks = useMemo(() => {
+    const query = search.trim().toLowerCase()
+
+    return books.filter((book) => {
+      const matchesStatus =
+        statusFilter === 'ALL' || book.status === statusFilter
+
+      const matchesSearch =
+        !query ||
+        book.bookTitle.toLowerCase().includes(query) ||
+        book.bookAuthor.toLowerCase().includes(query)
+
+      return matchesStatus && matchesSearch
+    })
+  }, [books, search, statusFilter])
 
   const handleBookAdded = async () => {
     setShowAddBook(false)
@@ -86,7 +121,50 @@ export default function LibraryPage() {
           </button>
         </div>
 
-        <div className="mt-10">
+        <div className="mt-8 flex flex-col gap-4 sm:flex-row">
+          <div className="relative flex-1">
+            <Search
+              size={18}
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-stone-400"
+            />
+
+            <input
+              type="search"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Search by title or author..."
+              aria-label="Search your library"
+              className="w-full rounded-lg border border-stone-300 bg-white py-3 pl-10 pr-10 outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100"
+            />
+
+            {search && (
+              <button
+                onClick={() => setSearch('')}
+                aria-label="Clear search"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700"
+              >
+                <X size={17} />
+              </button>
+            )}
+          </div>
+
+          <select
+            value={statusFilter}
+            onChange={(event) =>
+              setStatusFilter(event.target.value as ReadingStatus | 'ALL')
+            }
+            aria-label="Filter books by reading status"
+            className="rounded-lg border border-stone-300 bg-white px-4 py-3 text-stone-700 outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100"
+          >
+            {filters.map((filter) => (
+              <option key={filter.value} value={filter.value}>
+                {filter.label}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="mt-8">
           {loading ? (
             <p className="py-12 text-center text-stone-500">
               Loading your library...
@@ -125,15 +203,35 @@ export default function LibraryPage() {
                 Add your first book
               </button>
             </div>
+          ) : filteredBooks.length === 0 ? (
+            <div className="rounded-xl bg-white px-6 py-12 text-center">
+              <p className="font-medium text-stone-800">
+                No books match your search.
+              </p>
+              <button
+                onClick={() => {
+                  setSearch('')
+                  setStatusFilter('ALL')
+                }}
+                className="mt-3 text-sm font-semibold text-emerald-800 hover:underline"
+              >
+                Clear filters
+              </button>
+            </div>
           ) : (
             <>
               <p className="mb-5 text-sm text-stone-500">
-                {books.length} {books.length === 1 ? 'book' : 'books'}
+                Showing {filteredBooks.length} of {books.length}{' '}
+                {books.length === 1 ? 'book' : 'books'}
               </p>
 
               <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                {books.map((book) => (
-                  <BookCard key={book.id} userBook={book} />
+                {filteredBooks.map((book) => (
+                  <BookCard
+                    key={book.id}
+                    userBook={book}
+                    onUpdated={loadLibrary}
+                  />
                 ))}
               </div>
             </>

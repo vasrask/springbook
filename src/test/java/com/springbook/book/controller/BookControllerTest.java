@@ -149,13 +149,13 @@ class BookControllerTest {
 
     @Test
     void searchBooks_shouldReturnMatchingBooks() throws Exception {
-        when(bookService.searchBooksByTitle("Pride")).thenReturn(List.of(bookResponse));
+        when(bookService.searchBooks("Pride")).thenReturn(List.of(bookResponse));
 
         mockMvc.perform(get("/api/books/search").param("title", "Pride"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$[0].title").value("Pride and Prejudice"));
 
-        verify(bookService).searchBooksByTitle("Pride");
+        verify(bookService).searchBooks("Pride");
     }
 }

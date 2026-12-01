@@ -176,6 +176,7 @@ _Note: The frontend was created with `npm create vite@latest frontend -- --templ
 | GET    | `/api/library`                 | Retrieve the authenticated user's library | Required       |
 | POST   | `/api/library`                 | Add a book to the user's library          | Required       |
 | GET    | `/api/library/status/{status}` | Filter library books by reading status    | Required       |
+| PUT    | `/api/library/{userBookId}`     | Update a personal library entry           | Required       |
 
 ### Reading Journal and Notes
 

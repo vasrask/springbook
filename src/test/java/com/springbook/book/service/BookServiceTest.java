@@ -82,15 +82,15 @@ class BookServiceTest {
     }
 
     @Test
-    void searchBooksByTitle_shouldReturnMatchingBooks() {
-        when(bookRepository.findByTitleContainingIgnoreCase("yankee")).thenReturn(List.of(book));
+    void searchBooks_shouldReturnMatchingBooks() {
+        when(bookRepository.findByTitleContainingIgnoreCaseOrAuthorContainingIgnoreCase("yankee", "yankee")).thenReturn(List.of(book));
 
-        List<BookResponse> responses = bookService.searchBooksByTitle("yankee");
+        List<BookResponse> responses = bookService.searchBooks("yankee");
 
         assertEquals(1, responses.size());
         assertEquals("A Connecticut Yankee in King Arthur's Court", responses.get(0).title());
 
-        verify(bookRepository).findByTitleContainingIgnoreCase("yankee");
+        verify(bookRepository).findByTitleContainingIgnoreCaseOrAuthorContainingIgnoreCase("yankee", "yankee");
     }
 
     @Test

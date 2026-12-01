@@ -4,6 +4,7 @@ import com.springbook.reading.ReadingStatus;
 import com.springbook.reading.dto.UserBookRequest;
 import com.springbook.reading.dto.UserBookResponse;
 import com.springbook.reading.service.UserBookService;
+import com.springbook.reading.dto.UserBookUpdateRequest;
 import com.springbook.security.CurrentUserService;
 
 import jakarta.validation.Valid;
@@ -57,4 +58,17 @@ public class UserBookController {
 
         return userBookService.getUserBooksByStatus(userId, status);
     }
+
+
+    @PutMapping("/{userBookId}")
+    public UserBookResponse updateBook(
+            Authentication authentication,
+            @PathVariable Long userBookId,
+            @Valid @RequestBody UserBookUpdateRequest request
+    ) {
+        Long userId = currentUserService.getCurrentUserId(authentication);
+
+        return userBookService.updateUserBook(userId, userBookId, request);
+    }
+
 }

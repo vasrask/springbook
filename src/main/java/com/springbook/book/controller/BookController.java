@@ -40,6 +40,6 @@ public class BookController {
     @GetMapping("/search")
     public List<BookResponse> searchBooks(
             @RequestParam String title) {
-        return bookService.searchBooksByTitle(title);
+        return bookService.searchBooks(title);
     }
 }

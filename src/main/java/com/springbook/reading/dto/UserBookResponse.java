@@ -10,6 +10,7 @@ public record UserBookResponse(
         Long bookId,
         String bookTitle,
         String bookAuthor,
+        String coverUrl,
         ReadingStatus status,
         Integer rating,
         LocalDate startedAt,

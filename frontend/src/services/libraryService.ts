@@ -2,6 +2,7 @@ import api from '../lib/api'
 import type {
   UserBook,
   UserBookRequest,
+  UserBookUpdateRequest,
 } from '../types/book'
 
 export const getLibrary = async (): Promise<UserBook[]> => {
@@ -23,5 +24,16 @@ export const addToLibrary = async (
   data: UserBookRequest,
 ): Promise<UserBook> => {
   const response = await api.post<UserBook>('/library', data)
+  return response.data
+}
+
+export const updateLibraryEntry = async (
+  userBookId: number,
+  data: UserBookUpdateRequest,
+): Promise<UserBook> => {
+  const response = await api.put<UserBook>(
+    `/library/${userBookId}`,
+    data,
+  )
   return response.data
 }
