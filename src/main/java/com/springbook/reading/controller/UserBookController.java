@@ -71,4 +71,13 @@ public class UserBookController {
         return userBookService.updateUserBook(userId, userBookId, request);
     }
 
+    @GetMapping("/{userBookId}")
+    public UserBookResponse getLibraryEntry(
+            @PathVariable Long userBookId,
+            Authentication authentication) {
+
+        Long userId = currentUserService.getCurrentUserId(authentication);
+
+        return userBookService.getLibraryEntry(userId, userBookId);
+    }
 }

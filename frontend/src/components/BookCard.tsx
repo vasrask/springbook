@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router'
 import { BookOpen, Pencil } from 'lucide-react'
 
 import type { UserBook } from '../types/book'
@@ -21,12 +22,29 @@ export default function BookCard({
   userBook,
   onUpdated,
 }: BookCardProps) {
+  const navigate = useNavigate()
   const [imageFailed, setImageFailed] = useState(false)
   const [isEditing, setIsEditing] = useState(false)
 
+  const openDetails = () => {
+    navigate(`/library/${userBook.id}`)
+  }
+
   return (
     <>
-      <article className="overflow-hidden rounded-xl border border-stone-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-md">
+      <article
+        onClick={openDetails}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault()
+            openDetails()
+          }
+        }}
+        role="link"
+        tabIndex={0}
+        aria-label={`View details for ${userBook.bookTitle}`}
+        className="cursor-pointer overflow-hidden rounded-xl border border-stone-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-emerald-700"
+      >
         <div className="flex h-56 items-center justify-center bg-emerald-50">
           {userBook.coverUrl && !imageFailed ? (
             <img
@@ -72,7 +90,10 @@ export default function BookCard({
 
           <button
             type="button"
-            onClick={() => setIsEditing(true)}
+            onClick={(event) => {
+              event.stopPropagation()
+              setIsEditing(true)
+            }}
             className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg border border-emerald-800 px-4 py-2 text-sm font-medium text-emerald-800 transition hover:bg-emerald-50"
           >
             <Pencil size={16} />

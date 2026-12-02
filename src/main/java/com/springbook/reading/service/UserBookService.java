@@ -84,6 +84,18 @@ public class UserBookService {
                 .toList();
     }
 
+    public UserBookResponse getLibraryEntry(
+            Long userId,
+            Long userBookId
+    ) {
+        UserBook userBook = userBookRepository
+                .findByIdAndUserId(userBookId, userId)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Library entry not found")
+                );
+
+        return toResponse(userBook);
+    }
     public List<UserBookResponse> getUserBooksByStatus(
             Long userId,
             ReadingStatus status

@@ -8,6 +8,7 @@ import { AuthProvider } from './context/AuthContext'
 import ProtectedRoute from './components/ProtectedRoute'
 import AuthPage from './pages/AuthPage'
 import LibraryPage from './pages/LibraryPage'
+import BookDetailsPage from './pages/BookDetailsPage'
 
 export default function App() {
   return (
@@ -18,6 +19,7 @@ export default function App() {
 
         <Route element={<ProtectedRoute />}>
           <Route path="/library" element={<LibraryPage />} />
+          <Route path="/library/:userBookId" element={<BookDetailsPage />} />
         </Route>
 
         <Route path="/" element={<Navigate to="/library" replace />} />

@@ -37,3 +37,13 @@ export const updateLibraryEntry = async (
   )
   return response.data
 }
+
+export const getLibraryEntry = async (
+  userBookId: number,
+): Promise<UserBook> => {
+  const response = await api.get<UserBook>(
+    `/library/${userBookId}`,
+  )
+
+  return response.data
+}
