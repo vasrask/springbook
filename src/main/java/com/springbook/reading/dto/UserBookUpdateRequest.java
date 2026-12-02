@@ -1,12 +1,15 @@
 package com.springbook.reading.dto;
 
 import com.springbook.reading.ReadingStatus;
+import com.springbook.reading.validation.HasReadingDates;
+import com.springbook.reading.validation.ValidReadingDates;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 
 import java.time.LocalDate;
 
+@ValidReadingDates
 public record UserBookUpdateRequest(
         @NotNull
         ReadingStatus status,
@@ -20,5 +23,5 @@ public record UserBookUpdateRequest(
 
         String personalSummary,
         String personalReview
-) {
-}
+
+) implements HasReadingDates { }

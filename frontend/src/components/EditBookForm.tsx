@@ -47,6 +47,13 @@ export default function EditBookForm({
       return
     }
 
+    const today = new Date().toISOString().split('T')[0]
+
+    if ((startedAt && startedAt > today) || (finishedAt && finishedAt > today)) {
+      setError('Dates cannot be in the future.')
+      return
+    }
+
     const request: UserBookUpdateRequest = {
       status,
       rating,
