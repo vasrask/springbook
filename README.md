@@ -151,63 +151,26 @@ _Note: On Windows PowerShell, if npm scripts are blocked by the execution policy
 
 _Note: The frontend was created with `npm create vite@latest frontend -- --template react-ts` and configured manually._
 
-## API Overview
+## API Documentation
+
+SpringBook exposes a RESTful API that allows clients to manage books, personal libraries, reading progress, reading notes, and custom book collections.
+
+API documentation is available through **Swagger UI** when the backend is running:
+
+- **Swagger UI:** http://localhost:8080/swagger-ui/index.html
+- **OpenAPI Specification:** http://localhost:8080/v3/api-docs
 
 ### Authentication
 
-| Method | Endpoint             | Description                    | Authentication |
-|--------|----------------------|--------------------------------|----------------|
-| POST   | `/api/auth/register` | Register a new user            | Public         |
-| POST   | `/api/auth/login`    | Authenticate and receive a JWT | Public         |
+SpringBook uses JWT Bearer authentication to protect private resources. 
 
-### Books
-
-| Method | Endpoint                          | Description           | Authentication |
-|--------|-----------------------------------|-----------------------|----------------|
-| GET    | `/api/books`                      | Retrieve all books    | Required       |
-| POST   | `/api/books`                      | Create a new book     | Required       |
-| GET    | `/api/books/{id}`                 | Retrieve a book by ID | Required       |
-| GET    | `/api/books/search?title={title}` | Search books by title | Required       |
-
-### Personal Library
-
-| Method | Endpoint                       | Description                               | Authentication |
-|--------|--------------------------------|-------------------------------------------|----------------|
-| GET    | `/api/library`                 | Retrieve the authenticated user's library | Required       |
-| POST   | `/api/library`                 | Add a book to the user's library          | Required       |
-| GET    | `/api/library/status/{status}` | Filter library books by reading status    | Required       |
-| PUT    | `/api/library/{userBookId}`     | Update a personal library entry           | Required       |
-
-### Reading Journal and Notes
-
-| Method  | Endpoint                       | Description                        | Authentication |
-|---------|--------------------------------|------------------------------------|----------------|
-| POST    | `/api/notes`                   | Create a reading note              | Required       |
-| GET     | `/api/notes/book/{userBookId}` | Retrieve notes for a library entry | Required       |
-| GET     | `/api/notes/{id}`              | Retrieve a specific note           | Required       |
-| PUT     | `/api/notes/{id}`              | Update a reading note              | Required       |
-| DELETE  | `/api/notes/{id}`              | Delete a reading note              | Required       |
-
-### Booklists
-
-| Method  | Endpoint                             | Description                        | Status |
-|---------|--------------------------------------|------------------------------------|--------|
-| POST    | `/api/lists`                         | Create a collection                | 201    |
-| GET     | `/api/lists`                         | Get all your collections           | 200    |
-| GET     | `/api/lists/{id}`                    | Get a specific collection          | 200    |
-| PUT     | `/api/lists/{id}`                    | Update a collection                | 200    |
-| DELETE  | `/api/lists/{id}`                    | Delete a collection                | 204    |
-| POST    | `/api/lists/{id}/books`              | Add a book to a collection         | 201    |
-| GET     | `/api/lists/{id}/books`              | Get books in a collection          | 200    |
-| DELETE  | `/api/lists/{id}/books/{userBookId}` | Remove a book from a collection    | 204    |
-
-### Authentication Header
-
-Protected endpoints require a valid JWT in the `Authorization` header:
+The JWT is issued upon successful login and must be included in the `Authorization` header of requests to protected endpoints.
 
 ```http
 Authorization: Bearer <your-token>
 ```
+
+In Swagger UI, click **Authorize** and enter your token.
 
 ### Reading Status Values
 

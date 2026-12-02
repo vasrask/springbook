@@ -8,6 +8,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import com.springbook.auth.dto.LoginRequest;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirements;
+
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {
@@ -18,6 +21,8 @@ public class AuthController {
         this.authService = authService;
     }
 
+    @Operation(summary = "Register a new user")
+    @SecurityRequirements
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
     public AuthResponse register(
@@ -26,6 +31,9 @@ public class AuthController {
         return authService.register(request);
     }
 
+
+    @Operation(summary = "Authenticate a user")
+    @SecurityRequirements
     @PostMapping("/login")
     public AuthResponse login(
             @Valid @RequestBody LoginRequest request) {
