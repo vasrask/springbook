@@ -210,3 +210,48 @@ mvn clean test
 
 GitHub Actions automatically builds the backend and executes its tests when code is pushed or a pull request is opened.
 The CI workflow is located at `.github/workflows/ci.yml`.
+
+## Docker Deployment
+
+SpringBook can also be deployed as a multi-container application using Docker Compose.
+
+The deployment consists of three services:
+
+- **Frontend:** React application served by Nginx.
+- **Backend:** Spring Boot REST API.
+- **Database:** PostgreSQL with persistent Docker volume storage.
+
+### Architecture
+
+```text
+                    Browser
+                       |
+                       v
+                Nginx (Port 80)
+                       |
+              +--------+--------+
+              |                 |
+              v                 v
+        React Frontend     Spring Boot API
+                              (Port 8080)
+                                  |
+                                  v
+                              PostgreSQL
+                              (Port 5432)
+```
+
+### Build and Start the Application
+
+Create `.env` from `.env.example`, then build all Docker images and start the services:
+
+```bash
+docker compose up -d --build
+```
+
+Once all containers are running, SpringBook is available at:
+
+| Service         | URL                                           |
+|-----------------|-----------------------------------------------|
+| React frontend  | `http://localhost`                            |
+| Spring Boot API | `http://localhost:8080`                       |
+| Swagger UI      | `http://localhost:8080/swagger-ui/index.html` |
