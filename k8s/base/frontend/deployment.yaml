@@ -1,0 +1,29 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: springbook-frontend
+  namespace: springbook
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: springbook-frontend
+  template:
+    metadata:
+      labels:
+        app: springbook-frontend
+    spec:
+      containers:
+        - name: frontend
+          image: springbook-frontend:latest
+          imagePullPolicy: Never
+          ports:
+            - name: http
+              containerPort: 80
+          resources:
+            requests:
+              memory: "64Mi"
+              cpu: "50m"
+            limits:
+              memory: "128Mi"
+              cpu: "200m"

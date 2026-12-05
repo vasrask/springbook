@@ -255,3 +255,70 @@ Once all containers are running, SpringBook is available at:
 | React frontend  | `http://localhost`                            |
 | Spring Boot API | `http://localhost:8080`                       |
 | Swagger UI      | `http://localhost:8080/swagger-ui/index.html` |
+
+## Kubernetes
+
+The application can run using as a multi-component application inside a (local) Kubernetes cluster.
+
+### Architecture
+
+                    Browser
+                       |
+                       v
+              localhost:8081
+                       |
+                 Port Forward
+                       |
+                       v
+                Frontend Service
+                       |
+                       v
+                React + Nginx
+                       |
+                  /api requests
+                       |
+                       v
+                 Backend Service
+                       |
+                       v
+                 Spring Boot
+                       |
+                       v
+                PostgreSQL Service
+                       |
+                       v
+                PostgreSQL StatefulSet
+                       |
+                       v
+                PersistentVolumeClaim
+
+### Build and Start the Application
+
+SpringBook is deployed locally using Kubernetes through `kind`.
+
+- Build the Docker images and configure secrets
+
+Load the images into the `kind` cluster:
+
+```bash
+kind load docker-image springbook-app:latest springbook-frontend:latest --name springbook-cluster
+```
+
+The application expects a Secret named `springbook-secrets` in the `springbook` namespace, containing `DB_PASSWORD` and `JWT_SECRET`.
+
+- Deploy and forward the application
+
+```bash
+kubectl apply -f k8s/base/namespace.yaml
+kubectl apply -f k8s/base/database/
+kubectl apply -f k8s/base/backend/
+kubectl apply -f k8s/base/frontend/
+kubectl get pods,services,pvc -n springbook
+kubectl port-forward -n springbook service/frontend 8081:80
+```
+
+- Open `http://localhost:8081`.
+
+Nginx serves the React application and proxies `/api/` requests to the backend Service at `app:8080`.
+
+The PVC requests 2 GiB of storage and mounts it at `/var/lib/postgresql/data`.
